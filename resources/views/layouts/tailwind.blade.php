@@ -93,6 +93,11 @@
                 <p class="text-sm text-slate-400 dark:text-slate-400">@yield('page-subtitle')</p>
             </div>
             <div class="flex items-center gap-4">
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" class="relative bg-slate-100 dark:bg-slate-700 p-2.5 rounded-full text-slate-500 dark:text-amber-400 hover:text-emerald-500 transition-colors cursor-pointer flex items-center justify-center">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block"></i>
+                </button>
                 <div class="relative bg-slate-100 dark:bg-slate-700 p-2 rounded-full text-slate-500 dark:text-slate-400 hover:text-orange-500 transition-colors cursor-pointer">
                     <i class="fa-solid fa-bell"></i>
                     <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
@@ -102,6 +107,17 @@
                 </div>
             </div>
         </header>
+        <script>
+            function toggleDarkMode() {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+        </script>
 
         <div class="p-8">
             @if(session('success'))
