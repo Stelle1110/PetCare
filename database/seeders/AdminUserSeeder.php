@@ -14,11 +14,11 @@ class AdminUserSeeder extends Seeder
      */
     public function run()
     {
-        if (User::where('email', 'admin@example.com')->doesntExist()) {
+        if (User::where('email', 'sanjanihabib@gmail.com')->doesntExist()) {
             User::create([
                 'name' => 'Administrator',
-                'email' => 'admin@example.com',
-                'password' => bcrypt('password'),
+                'email' => 'sanjanihabib@gmail.com',
+                'password' => bcrypt('Komarii'),
             ]);
         }
     }

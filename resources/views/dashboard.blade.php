@@ -1,6 +1,6 @@
 @extends('layouts.tailwind')
 
-@section('page-title', 'Selamat Datang Kembali, Habib!')
+@section('page-title', 'Selamat Datang Kembali!')
 @section('page-subtitle', 'Berikut rangkuman aktivitas klinik & hotel hari ini.')
 
 @section('content')
@@ -25,7 +25,7 @@
             <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-circle-user"></i></div>
             <div>
                 <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Total User</p>
-                <h4 class="text-2xl font-bold text-slate-800 dark:text-slate-100">1</h4>
+                <h4 class="text-2xl font-bold text-slate-800 dark:text-slate-100">{{ $totalUsers ?? 1 }}</h4>
             </div>
         </div>
         <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer" onclick="window.location='{{ route('owners.index') }}'">
@@ -57,6 +57,57 @@
             </div>
         </div>
     </div>
+
+    {{-- 🎂 FITUR UNIK: PET BIRTHDAY REMINDER --}}
+    @if(isset($birthdayPets) && $birthdayPets->count() > 0)
+    <div class="relative bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 rounded-3xl p-6 text-white shadow-lg overflow-hidden">
+        <div class="absolute top-2 left-8 text-3xl animate-bounce" style="animation-delay:0s">🎉</div>
+        <div class="absolute top-4 left-24 text-2xl animate-bounce" style="animation-delay:0.3s">🎂</div>
+        <div class="absolute top-1 right-32 text-3xl animate-bounce" style="animation-delay:0.6s">🎈</div>
+        <div class="absolute top-3 right-16 text-2xl animate-bounce" style="animation-delay:0.9s">✨</div>
+        <div class="absolute -right-5 -top-5 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+
+        <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center text-xl backdrop-blur-sm">🎂</div>
+                <div>
+                    <h3 class="text-lg font-bold">Ulang Tahun Pasien Bulu! 🐾</h3>
+                    <p class="text-pink-100 text-xs">Ada {{ $birthdayPets->count() }} hewan yang berulang tahun dalam 7 hari ke depan</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                @foreach($birthdayPets as $bPet)
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20 hover:bg-white/25 transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-lg shrink-0">
+                            @if(stripos($bPet->species, 'anjing') !== false || stripos($bPet->species, 'dog') !== false)
+                                🐶
+                            @elseif(stripos($bPet->species, 'kucing') !== false || stripos($bPet->species, 'cat') !== false)
+                                🐱
+                            @else
+                                🐾
+                            @endif
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-sm truncate">{{ $bPet->pet_name }}</p>
+                            <p class="text-pink-100 text-xs">{{ $bPet->owner->owner_name ?? '-' }}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            @if($bPet->days_until_birthday == 0)
+                                <span class="bg-yellow-400 text-slate-900 text-[10px] font-bold px-2 py-1 rounded-full">HARI INI! 🎉</span>
+                            @else
+                                <span class="bg-white/30 text-white text-[10px] font-bold px-2 py-1 rounded-full">{{ $bPet->days_until_birthday }} hari lagi</span>
+                            @endif
+                            <p class="text-pink-100 text-[10px] mt-1">{{ \Carbon\Carbon::parse($bPet->birth_date)->format('d M') }}</p>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 xl:col-span-2 space-y-4">
@@ -92,10 +143,20 @@
                                 </div>
                             </td>
                             <td class="py-3.5 text-slate-600 dark:text-slate-300 font-medium">{{ $boarding->pet->species ?? '-' }} / {{ $boarding->pet->breed ?? '-' }}</td>
-                            <td class="py-3.5 text-slate-500 dark:text-slate-400 font-light">{{ \Carbon\Carbon::parse($boarding->check_in_date)->format('Y-m-d') }}</td>
-                            <td class="py-3.5 text-slate-500 dark:text-slate-400 font-light">{{ \Carbon\Carbon::parse($boarding->check_out_date)->format('Y-m-d') }}</td>
+                            <td class="py-3.5 text-slate-500 dark:text-slate-400 font-light">{{ \Carbon\Carbon::parse($boarding->check_in_date)->format('d M Y') }}</td>
+                            <td class="py-3.5 text-slate-500 dark:text-slate-400 font-light">{{ \Carbon\Carbon::parse($boarding->check_out_date)->format('d M Y') }}</td>
                             <td class="py-3.5 text-center">
-                                <span class="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs px-2.5 py-1 rounded-full font-semibold">{{ $boarding->status ?? 'Active' }}</span>
+                                @php
+                                    $s = strtolower($boarding->status ?? '');
+                                    $statusClass = match(true) {
+                                        str_contains($s, 'checked in') || str_contains($s, 'active') => 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400',
+                                        str_contains($s, 'booked') => 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
+                                        str_contains($s, 'checked out') || str_contains($s, 'selesai') => 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400',
+                                        str_contains($s, 'cancelled') => 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400',
+                                        default => 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400',
+                                    };
+                                @endphp
+                                <span class="{{ $statusClass }} text-xs px-2.5 py-1 rounded-full font-semibold">{{ $boarding->status ?? 'Active' }}</span>
                             </td>
                         </tr>
                         @empty
@@ -124,11 +185,16 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"></a>
-                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"></a>
-                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1444212477490-ca407925329e?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"></a>
+                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity" alt="pet"></a>
+                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity" alt="pet"></a>
+                <a href="{{ route('pets.index') }}"><img src="https://images.unsplash.com/photo-1444212477490-ca407925329e?w=150&auto=format&fit=crop&q=80" class="h-14 w-full object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity" alt="pet"></a>
             </div>
+
+            <a href="{{ route('pets.index') }}" class="block w-full text-center py-2.5 bg-slate-50 dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-500 dark:text-slate-400 text-xs font-semibold rounded-xl transition-colors border border-slate-100 dark:border-slate-600">
+                <i class="fa-solid fa-paw mr-1"></i> Lihat Semua Pasien Bulu
+            </a>
         </div>
     </div>
 
+</div>
 @endsection

@@ -48,7 +48,7 @@ class PetOwnerController extends Controller
 
     public function show(string $id)
     {
-        $owner = PetOwner::findOrFail($id);
+        $owner = PetOwner::with(['pets.medicalRecords', 'pets.boardingServices'])->findOrFail($id);
 
         return view('owners.show', compact('owner'));
     }

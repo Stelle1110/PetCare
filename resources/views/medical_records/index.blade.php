@@ -91,7 +91,7 @@
                         @csrf @method('DELETE')
                         <button class="p-1.5 text-slate-400 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"><i class="fa-solid fa-trash"></i></button>
                     </form>
-                </div>
+                </div>     
             </div>
         </div>
     </div>

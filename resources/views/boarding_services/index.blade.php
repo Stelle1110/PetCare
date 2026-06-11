@@ -42,7 +42,7 @@
 <form action="{{ route('boarding-services.index') }}" method="GET" class="flex items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm mt-6 transition-colors">
     <div class="relative flex-1">
         <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400 text-sm"></i>
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari status (contoh: Terisi/Selesai) atau nama hewan..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition-colors">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nomor kamar (contoh: Kamar 01), status, atau nama hewan..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-600 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition-colors">
     </div>
     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white font-semibold text-sm rounded-xl hover:bg-emerald-700 transition-colors">Cari</button>
 </form>
@@ -50,13 +50,16 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
     @foreach($services ?? [] as $s)
     @php
-        $isTerisi = strtolower($s->status) !== 'selesai';
-        $borderCol = $isTerisi ? 'border-amber-400 shadow-amber-100 dark:shadow-amber-900/20' : 'border-slate-200 dark:border-slate-600 opacity-80';
-        $statusLabel = $isTerisi ? 'TERISI' : 'KOSONG / SELESAI';
-        $statusBg = $isTerisi ? 'amber' : 'emerald';
+        $sLower = strtolower($s->status ?? '');
+        $isTerisi = str_contains($sLower, 'checked in') || str_contains($sLower, 'booked') || str_contains($sLower, 'active');
+        $isCancelled = str_contains($sLower, 'cancelled') || str_contains($sLower, 'batal');
+        $isDone = str_contains($sLower, 'checked out') || str_contains($sLower, 'selesai');
+        $borderCol = $isTerisi ? 'border-amber-400 shadow-amber-100 dark:shadow-amber-900/20' : ($isCancelled ? 'border-rose-300 dark:border-rose-800 opacity-70' : 'border-slate-200 dark:border-slate-600 opacity-80');
+        $statusLabel = $isTerisi ? strtoupper($s->status) : ($isCancelled ? 'CANCELLED' : 'SELESAI');
+        $statusBg = $isTerisi ? 'amber' : ($isCancelled ? 'rose' : 'emerald');
         $checkIn = \Carbon\Carbon::parse($s->check_in_date);
         $checkOut = \Carbon\Carbon::parse($s->check_out_date);
-        $daysLeft = $isTerisi ? max(0, $checkOut->diffInDays(now())) : 0;
+        $daysLeft = $isTerisi ? max(0, now()->diffInDays($checkOut, false)) : 0;
     @endphp
     <div class="bg-white dark:bg-slate-800 rounded-2xl border-2 p-5 shadow-sm space-y-4 relative {{ $borderCol }} hover:-translate-y-1 transition-transform group">
         @if($isTerisi && $daysLeft <= 1)
@@ -84,7 +87,10 @@
             <p class="text-center py-2 text-slate-400 dark:text-slate-500">Kamar Siap Digunakan</p>
             @endif
         </div>
-        <a href="{{ route('boarding-services.edit', $s->id) }}" class="flex justify-center w-full py-2 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white font-semibold text-xs rounded-xl transition-colors">Kelola Kamar</a>
+        <div class="flex gap-2">
+            <a href="{{ route('boarding-services.show', $s->id) }}" class="flex-1 flex justify-center items-center gap-1 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-300 font-semibold text-xs rounded-xl transition-colors"><i class="fa-solid fa-eye"></i> Detail</a>
+            <a href="{{ route('boarding-services.edit', $s->id) }}" class="flex-1 flex justify-center items-center gap-1 py-2 bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 dark:hover:bg-slate-500 text-white font-semibold text-xs rounded-xl transition-colors"><i class="fa-solid fa-pen"></i> Kelola</a>
+        </div>
     </div>
     @endforeach
 

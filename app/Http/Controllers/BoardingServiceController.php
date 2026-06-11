@@ -19,12 +19,34 @@ class BoardingServiceController extends Controller
                   ->orWhereHas('pet', function($q2) use ($search) {
                       $q2->where('pet_name', 'like', "%{$search}%");
                   });
+
+                // Search by room ID (Kamar 01, Kamar 1, 01, etc.)
+                $searchClean = trim(preg_replace('/kamar/i', '', $search));
+                if (is_numeric($searchClean)) {
+                    $q->orWhere('id', (int)$searchClean);
+                } else {
+                    preg_match('/\d+/', $search, $matches);
+                    if (!empty($matches)) {
+                        $q->orWhere('id', (int)$matches[0]);
+                    }
+                }
+
+                $sLower = strtolower($search);
+                if (str_contains($sLower, 'terisi') || str_contains($sLower, 'masuk') || str_contains($sLower, 'aktif')) {
+                    $q->orWhereIn('status', ['Checked In', 'Booked']);
+                }
+                if (str_contains($sLower, 'selesai') || str_contains($sLower, 'keluar')) {
+                    $q->orWhere('status', 'Checked Out');
+                }
+                if (str_contains($sLower, 'batal')) {
+                    $q->orWhere('status', 'Cancelled');
+                }
             });
         }
 
         $services = $query->orderBy('check_in_date', 'desc')->get();
-        $totalActive = BoardingService::where('status', '!=', 'Selesai')->count();
-        $totalCompleted = BoardingService::where('status', 'Selesai')->count();
+        $totalActive = BoardingService::whereIn('status', ['Booked', 'Checked In'])->count();
+        $totalCompleted = BoardingService::where('status', 'Checked Out')->count();
 
         return view('boarding_services.index', compact('services', 'totalActive', 'totalCompleted'));
     }
@@ -45,7 +67,7 @@ class BoardingServiceController extends Controller
 
     public function show(string $id)
     {
-        $service = BoardingService::findOrFail($id);
+        $service = BoardingService::with('pet.owner')->findOrFail($id);
 
         return view('boarding_services.show', compact('service'));
     }

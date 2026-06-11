@@ -16,6 +16,10 @@ class Pet extends Model
         'breed',
         'gender',
         'birth_date',
+        'photo',
+        'notes',
+        'weight',
+        'color',
     ];
 
     public function owner()

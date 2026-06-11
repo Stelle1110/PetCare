@@ -63,8 +63,9 @@
                 if(stripos($pet->species, 'anjing') !== false || stripos($pet->species, 'dog') !== false) {
                     $imgSrc = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&auto=format&fit=crop&q=80';
                 }
+                $displaySrc = $pet->photo ? asset('storage/' . $pet->photo) : $imgSrc;
             @endphp
-            <img src="{{ $pet->photo_url ?? $imgSrc }}" alt="{{ $pet->pet_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <img src="{{ $displaySrc }}" alt="{{ $pet->pet_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
             <span class="absolute top-3 right-3 bg-amber-400 text-slate-900 font-bold text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider shadow-sm">{{ $pet->species ?? 'Unknown' }}</span>
         </div>
         <div class="p-5 space-y-3">

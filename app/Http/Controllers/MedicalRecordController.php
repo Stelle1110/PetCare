@@ -47,7 +47,7 @@ class MedicalRecordController extends Controller
 
     public function show(string $id)
     {
-        $record = MedicalRecord::findOrFail($id);
+        $record = MedicalRecord::with('pet.owner')->findOrFail($id);
 
         return view('medical_records.show', compact('record'));
     }

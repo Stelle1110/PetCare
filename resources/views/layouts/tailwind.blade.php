@@ -55,35 +55,46 @@
             </nav>
         </div>
 
-        <a href="{{ route('profile.edit') }}" class="bg-black/10 p-3 rounded-xl flex items-center gap-3 border border-white/5 hover:bg-black/20 transition-colors cursor-pointer">
-            @auth
-                @php $u = auth()->user(); @endphp
-                @if($u->profile_photo)
-                    <img src="{{ asset('storage/' . $u->profile_photo) }}" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-400">
-                @else
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-400">
-                @endif
+        <div class="space-y-2">
+            <a href="{{ route('profile.edit') }}" class="bg-black/10 p-3 rounded-xl flex items-center gap-3 border border-white/5 hover:bg-black/20 transition-colors cursor-pointer">
+                @auth
+                    @php $u = auth()->user(); @endphp
+                    @if($u->profile_photo)
+                        <img src="{{ asset('storage/' . $u->profile_photo) }}" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-400">
+                    @else
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-emerald-400">
+                    @endif
 
-                <div>
-                    <h4 class="text-sm font-semibold truncate w-36">{{ $u->name }}</h4>
-                    <p class="text-xs text-emerald-300">PetCare Operator</p>
-                </div>
-            @else
-                @php 
-                    $demoPhoto = session('demo_profile_photo');
-                    $demoName = session('demo_name', 'Habib Admin');
-                @endphp
-                @if($demoPhoto)
-                    <img src="{{ asset('storage/' . $demoPhoto) }}" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-orange-300">
+                    <div>
+                        <h4 class="text-sm font-semibold truncate w-36">{{ $u->name }}</h4>
+                        <p class="text-xs text-emerald-300">PetCare Operator</p>
+                    </div>
                 @else
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-orange-300">
-                @endif
-                <div>
-                    <h4 class="text-sm font-semibold truncate w-36">{{ $demoName }}</h4>
-                    <p class="text-xs text-emerald-200">PetCare Operator</p>
-                </div>
+                    @php 
+                        $demoPhoto = session('demo_profile_photo');
+                        $demoName = session('demo_name', 'Habib Admin');
+                    @endphp
+                    @if($demoPhoto)
+                        <img src="{{ asset('storage/' . $demoPhoto) }}" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-orange-300">
+                    @else
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-orange-300">
+                    @endif
+                    <div>
+                        <h4 class="text-sm font-semibold truncate w-36">{{ $demoName }}</h4>
+                        <p class="text-xs text-emerald-200">PetCare Operator</p>
+                    </div>
+                @endauth
+            </a>
+
+            @auth
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 bg-red-500/20 hover:bg-red-500/40 text-red-100 hover:text-white rounded-xl transition-all text-sm font-semibold border border-red-400/20 hover:border-red-400/40">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
+                </button>
+            </form>
             @endauth
-        </a>
+        </div>
     </aside>
 
     <main class="flex-1 flex flex-col h-full overflow-y-auto">

@@ -79,6 +79,7 @@
                         <span class="bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs px-2.5 py-1 rounded-full font-semibold">{{ $owner->pets_count ?? 0 }} Ekor</span>
                     </td>
                     <td class="py-4 px-6 flex justify-center gap-2">
+                        <a href="{{ route('owners.show', $owner->id) }}" class="p-2 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg transition-colors" title="Lihat Detail"><i class="fa-solid fa-eye"></i></a>
                         <a href="{{ route('owners.edit', $owner->id) }}" class="p-2 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg transition-colors"><i class="fa-solid fa-pen-to-square"></i></a>
                         <form action="{{ route('owners.destroy', $owner->id) }}" method="POST" onsubmit="return confirm('Hapus owner ini?')">
                             @csrf @method('DELETE')
